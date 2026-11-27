@@ -402,19 +402,18 @@ export async function chat(request: ChatRequest): Promise<LlmResponse> {
 
   if (provider === "claude") {
     const client = await anthropic();
-    // Anthropic has no "json_schema" response format. The documented way to
-    // force a shape is a single tool the model is required to call, which is a
-    // nice illustration that structured output IS tool use wearing a hat.
-    const forcedTool = request.responseSchema
+    // Claude enforces a shape with structured outputs: `output_config.format`
+    // with a JSON Schema, the counterpart of OpenAI's `json_schema`. This used to
+    // be a single tool the model was forced to call, which Sonnet 5.5, Opus 5.5
+    // and Fable reject with a 400; structured outputs work on every current model.
+    const shape = request.responseSchema
       ? {
-          tools: [
-            {
-              name: request.responseSchemaName ?? "result",
-              description: "Return the result in this exact shape.",
-              input_schema: toJsonSchema(request.responseSchema) as never,
+          output_config: {
+            format: {
+              type: "json_schema" as const,
+              schema: toJsonSchema(request.responseSchema) as never,
             },
-          ],
-          tool_choice: { type: "tool" as const, name: request.responseSchemaName ?? "result" },
+          },
         }
       : request.tools
         ? {
@@ -435,7 +434,7 @@ export async function chat(request: ChatRequest): Promise<LlmResponse> {
           role: msg.role,
           content: toAnthropicContent(msg.content) as never,
         })),
-        ...forcedTool,
+        ...shape,
       },
       { signal: request.signal },
     );
@@ -448,16 +447,11 @@ export async function chat(request: ChatRequest): Promise<LlmResponse> {
       }
     }
 
-    // When a schema was forced, the "answer" is the tool input. Hand it back as
-    // text so callers can treat both providers identically.
-    let text = blocks
+    // With a schema, the answer arrives as JSON text, the same as on OpenAI.
+    const text = blocks
       .filter((b) => b.type === "text")
       .map((b) => (b.type === "text" ? b.text : ""))
       .join("");
-    if (request.responseSchema) {
-      const forced = blocks.find((b) => b.type === "tool_use");
-      if (forced?.type === "tool_use") text = JSON.stringify(forced.input, null, 2);
-    }
 
     return {
       text,
@@ -467,7 +461,7 @@ export async function chat(request: ChatRequest): Promise<LlmResponse> {
         promptTokens: response.usage.input_tokens,
         completionTokens: response.usage.output_tokens,
       },
-      stopReason: request.responseSchema ? "end" : anthropicStopReason(response.stop_reason),
+      stopReason: anthropicStopReason(response.stop_reason),
       latencyMs: performance.now() - started,
     };
   }
