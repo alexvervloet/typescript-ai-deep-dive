@@ -193,11 +193,13 @@ PROVIDER=claude secrun npx tsx examples/05_structured_output.ts
 > nothing. On `PROVIDER=mock` it prints the request shapes and stops.
 
 One Zod schema becomes three things: the static type, the runtime validator, and
-the JSON Schema the provider is given (`z.toJSONSchema`, built into Zod 4). The
-two providers get there differently, which is worth knowing: OpenAI has a
-first-class `response_format`, Anthropic has no equivalent and the documented
-route is to define one tool and force the model to call it. Structured output
-turns out to be tool use wearing a hat.
+the JSON Schema the provider is given (`z.toJSONSchema`, built into Zod 4). OpenAI
+takes it as `response_format`, Anthropic as `output_config.format`. Anthropic used to
+have no such field, and the route was to define one tool and force the model to call
+it, structured output as tool use wearing a hat. The newer Claude models (Sonnet 5.5,
+Opus 5.5, Fable) reject a forced tool, so this repo moved to the format field on
+2026-11-27. Both want every object closed (`additionalProperties: false`), which Zod's
+`z.object` emits by default.
 
 Then comes the case the example exists for. Add a required `vatNumber` to the schema and
 hand it a receipt that doesn't have one:

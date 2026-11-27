@@ -218,8 +218,9 @@ reply?
 
 Because the provider's guarantee is about transport, not about your program. The
 schema you sent could be stale, the SDK could be a version behind, a future model
-could regress, and on Anthropic the "enforcement" is a forced tool call rather
-than a JSON mode. The parse costs microseconds and turns a class of production
+could regress. (On Anthropic the enforcement used to be a forced tool call, and
+newer models then rejected it outright: the mechanism under a guarantee can change.)
+The parse costs microseconds and turns a class of production
 incident into a log line.
 </details>
 

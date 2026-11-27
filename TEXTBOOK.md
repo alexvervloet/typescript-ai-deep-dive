@@ -110,10 +110,10 @@ the first category and your own database in the second.
 
 ## What a schema can't do, measured
 
-Both providers will enforce a shape for you: OpenAI with a first-class
-`response_format`, Anthropic by defining a single tool and requiring the model to
-call it, which is a nice reminder that structured output is tool use wearing a
-hat. In TypeScript the ergonomics are unusually good, because Zod 4 generates the
+Both providers will enforce a shape for you: OpenAI with `response_format`, Anthropic
+with `output_config.format`. Anthropic used to do it by defining a single tool and
+requiring the model to call it, a nice reminder that structured output is tool use
+wearing a hat, until its newer models stopped accepting forced tool calls. In TypeScript the ergonomics are unusually good, because Zod 4 generates the
 JSON Schema itself, so the shape the provider is shown and the validator you run
 on the reply are the same object and can't drift.
 

@@ -11,9 +11,10 @@
  *
  *   OpenAI     `response_format: { type: "json_schema", strict: true, ... }`.
  *              A first-class feature. Invalid JSON becomes impossible.
- *   Anthropic  no equivalent field. The documented route is to define one tool
- *              whose input schema is your shape, then force the model to call
- *              it. Structured output turns out to be tool use wearing a hat.
+ *   Anthropic  `output_config: { format: { type: "json_schema", ... } }`.
+ *              It used to have no such field, and the route was one tool the
+ *              model was forced to call: structured output as tool use wearing
+ *              a hat. Sonnet 5.5, Opus 5.5 and Fable reject forced tools.
  *
  * Both are in tsai/providers.ts. And then the part this example exists for:
  *
