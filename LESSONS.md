@@ -246,3 +246,11 @@ it's doing. Either bump the floor deliberately when you check (which is what
 happened here) or write the range you actually mean, `">=0.116.0 <1"`, and take
 responsibility for the breakage that bound invites. What you shouldn't do is
 read `^0.116.0` and think you're on the current release.
+
+It happened again. The fix above bumped the floor to `^0.131.0`, which locked the
+repo to 0.131.x just as firmly. The SDK went 1.0 and reached 1.14.0 before the next
+audit compared the lockfile to the registry. The major mattered: 1.x sends API version
+`2026-10-21`, on which Claude rejects `temperature`, `top_p` and `top_k` on every
+model. This repo never sends them, so the bump to `^1.14.0` was clean, but a caret on a
+0.x version is a decision you have to remake every time you check, not one you make
+once.
